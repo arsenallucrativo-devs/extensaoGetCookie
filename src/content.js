@@ -652,6 +652,54 @@
       };
     }
   });
+
+// --- ESTRATÉGIA DO HEYGEN ---
+  PlatformManager.register({
+    name: 'HeyGen',
+    matches: hostname => hostname.includes('heygen.com'),
+    extract: async (rawCookies, response, explicitKey) => {
+      const key = resolveAccountKey(explicitKey, 'Chave exata da conta HeyGen cadastrada no portal:', 'conta-piloto-01');
+
+      // rawCookies vem do background via chrome.cookies.getAll (lê HttpOnly),
+      // então inclui o heygen_session (host api2.heygen.com, HttpOnly) que o
+      // document.cookie nunca expõe.
+      const combinedCookies = (rawCookies || "") + "; " + (document.cookie || "");
+
+      const cookieMap = {};
+      combinedCookies.split(';').forEach(pair => {
+        const parts = pair.trim().split('=');
+        if (parts.length >= 2 && parts[0].trim() !== '') {
+          const k = parts[0].trim();
+          const v = parts.slice(1).join('=').trim();
+          if (!cookieMap[k] || v.length > cookieMap[k].length) cookieMap[k] = v;
+        }
+      });
+
+      // O HeyGen autentica por COOKIE; o essencial é o heygen_session (api2).
+      // Enviamos o conjunto completo de cookies .heygen.com (o proxy filtra o que usa),
+      // espelhando o método manual (header Cookie: inteiro de api2.heygen.com).
+      const finalCookies = Object.entries(cookieMap)
+        .filter(([, v]) => v !== "")
+        .map(([k, v]) => `${k}=${v}`)
+        .join('; ');
+
+      if (!cookieMap["heygen_session"] && !cookieMap["heygen_token"] && !cookieMap["token"]) {
+        alert("ERRO: Cookie de sessão do HeyGen ausente (heygen_session). Confirme que está logado em app.heygen.com e tente de novo.");
+        console.error("[AI Platform PoC] Cookies HeyGen disponíveis:", Object.keys(cookieMap));
+      }
+
+      return {
+        "accountKey": key,
+        "label": `HeyGen 01 (Pro)`,
+        "planType": "pro",
+        "toolId": "heygen",
+        "chatgptAccountId": "",
+        "accessToken": "",
+        "cookies": finalCookies,
+        "userAgent": navigator.userAgent
+      };
+    }
+  });
 // ==============================================================================
   // 3. ORQUESTRADOR PRINCIPAL
   // ==============================================================================
@@ -712,7 +760,7 @@
     console.error('[AI Platform PoC] ERRO DETALHADO NO ORQUESTRADOR:', error);
     console.error('[AI Platform PoC] Stack Trace:', error.stack);
     
-    const alertDomains = ['gemini.google.com', 'app.vyral.com.br', 'app.leonardo.ai', 'higgsfield.ai', 'flow.google.com', 'grok.com', 'x.com', 'chatgpt.com', 'chat.openai.com'];
+    const alertDomains = ['gemini.google.com', 'app.vyral.com.br', 'app.leonardo.ai', 'higgsfield.ai', 'flow.google.com', 'grok.com', 'x.com', 'chatgpt.com', 'chat.openai.com', 'app.heygen.com'];
     if (alertDomains.some(d => hostname.includes(d))) {
       window.alert(`Erro na extensão (${platform.name}): ${error.message}`);
     }

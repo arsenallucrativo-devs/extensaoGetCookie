@@ -80,6 +80,17 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         { domain: "clerk.suno.com" },
         { domain: ".clerk.suno.com" }
       ];
+    } else if (hostname.includes('heygen.com')) {
+      // O cookie de sessão (heygen_session) é HttpOnly no host api2.heygen.com.
+      // Listamos os subdomínios explicitamente para garantir a captura via chrome.cookies.
+      queries = [
+        { url: sender.tab.url },
+        { domain: "heygen.com" },
+        { domain: ".heygen.com" },
+        { domain: "api2.heygen.com" },
+        { domain: ".api2.heygen.com" },
+        { domain: "auth.heygen.com" }
+      ];
     } else if (hostname.includes('x.com')) {
       queries = [{ domain: "x.com" }];
     } else if (hostname.includes('grok.com')) {

@@ -22,6 +22,8 @@
     'suno.com': { toolId: 'suno', name: 'Suno', plan: 'pro' },
     'suno.ai': { toolId: 'suno', name: 'Suno', plan: 'pro' },
     'geraviral.com.br': { toolId: 'geraviral', name: 'GeraViral', plan: 'pro' },
+    'heygen.com': { toolId: 'heygen', name: 'HeyGen', plan: 'pro' },
+    'app.heygen.com': { toolId: 'heygen', name: 'HeyGen', plan: 'pro' },
     'klingai.com': { toolId: 'kling', name: 'Kling AI', plan: 'pro' },
     'app.klingai.com': { toolId: 'kling', name: 'Kling AI', plan: 'pro' },
     'runwayml.com': { toolId: 'runway', name: 'Runway ML', plan: 'pro' },
